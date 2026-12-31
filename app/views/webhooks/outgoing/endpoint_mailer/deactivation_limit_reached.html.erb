@@ -1,0 +1,6 @@
+<p class="mail-text">Deliveries to your webhook <strong><%= @endpoint.name %></strong> keep failing.</p>
+<p class="mail-text">Check that <%= @endpoint.url %> is reachable and answers with a 2xx status. If deliveries don't start working, the webhook will be turned off.</p>
+
+<%= render "mailers/button", label: "Open the webhook", url: @endpoint_url %>
+
+<p class="mail-fine-print">The webhook's page shows each delivery, and what came back.</p>

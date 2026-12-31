@@ -11,6 +11,7 @@ expect, including:
 - @mentions
 - Custom emoji
 - API, with support for bot integrations
+- [Webhooks](docs/webhooks.md), which tell other services what happens in your rooms
 
 ## Running your own Campfire instance
 

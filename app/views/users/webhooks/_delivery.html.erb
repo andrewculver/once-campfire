@@ -1,0 +1,14 @@
+<li class="flex align-center gap margin-none">
+  <%= link_to user_webhook_delivery_path(endpoint, delivery), class: "min-width overflow-ellipsis txt-primary txt-undecorated" do %>
+    <strong><%= webhook_event_label(delivery.event.event_type_id) %></strong>
+    <% if room_name = delivery.event.data.dig("room", "name") %>
+      <span class="txt-subtle">in <%= room_name %></span>
+    <% end %>
+  <% end %>
+
+  <%= local_datetime_tag delivery.created_at, style: :datetime, class: "txt-small txt-subtle txt-nowrap" %>
+
+  <hr class="separator" aria-hidden="true">
+
+  <%= webhook_delivery_status_tag(delivery) %>
+</li>

@@ -1,0 +1,13 @@
+<% @page_title = "New webhook" %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_webhooks_path %>
+  </div>
+<% end %>
+
+<section class="panel">
+  <%= webhook_form_with @endpoint do |form| %>
+    <%= render "users/webhooks/form", form: form, endpoint: @endpoint %>
+  <% end %>
+</section>

@@ -67,6 +67,9 @@ Rails.application.configure do
   # Uncomment to test with production class job queue
   # config.active_job.queue_adapter = :resque
 
+  # Webhooks can go to a server on this machine, which they never could in production.
+  config.outgoing_webhooks[:allow_unsafe_destinations] = true
+
   # Highlight code that enqueued background job in logs.
   config.active_job.verbose_enqueue_logs = true
 

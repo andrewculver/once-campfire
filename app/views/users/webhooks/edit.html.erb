@@ -1,0 +1,23 @@
+<% @page_title = "Edit webhook" %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_webhook_path(@endpoint) %>
+  </div>
+<% end %>
+
+<section class="panel">
+  <%= webhook_form_with @endpoint do |form| %>
+    <%= render "users/webhooks/form", form: form, endpoint: @endpoint %>
+  <% end %>
+
+  <hr class="separator full-width margin-block-double">
+
+  <div class="flex align-center gap justify-center">
+    <%= button_to user_webhook_path(@endpoint), method: :delete, class: "btn txt--small btn--negative", aria: { label: "Delete this webhook" },
+          data: { turbo_confirm: "Are you sure you want to delete this webhook, and the record of what was sent to it? This can’t be undone." } do %>
+      <%= image_tag "trash.svg", aria: { hidden: "true" }, size: 20 %>
+      <%= image_tag "web.svg", aria: { hidden: "true" }, size: 20 %>
+    <% end %>
+  </div>
+</section>

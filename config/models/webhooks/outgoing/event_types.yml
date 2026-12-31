@@ -1,0 +1,7 @@
+# The events people can get webhooks for, keyed by `Model.name.underscore`. `crud` expands to the
+# created, updated and deleted events.
+message:
+  - crud
+boost:
+  - created
+  - deleted

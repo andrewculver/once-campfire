@@ -1,0 +1,16 @@
+<li class="flex align-center gap flush fill-shade border-radius pad-block pad-inline-double">
+  <%= image_tag endpoint.active? ? "web.svg" : "alert.svg", aria: { hidden: "true" }, size: 24, class: "colorize--black flex-item-no-shrink" %>
+
+  <div class="min-width txt-align-start">
+    <div class="overflow-ellipsis txt-large"><strong><%= endpoint.name %></strong></div>
+    <div class="overflow-ellipsis txt-small txt-subtle"><%= endpoint.url %></div>
+    <% if endpoint.deactivated? %>
+      <div class="txt-small txt-negative">Turned off</div>
+    <% end %>
+  </div>
+
+  <%= link_to user_webhook_path(endpoint), class: "btn flex-item-justify-end", style: "view-transition-name: webhook-#{ endpoint.id }" do %>
+    <%= image_tag "arrow-right.svg", aria: { hidden: "true" }, size: 20 %>
+    <span class="for-screen-reader">Open <%= endpoint.name %></span>
+  <% end %>
+</li>

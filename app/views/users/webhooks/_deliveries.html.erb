@@ -1,0 +1,14 @@
+<fieldset class="flex flex-column gap-half" style="max-inline-size: none">
+  <legend>
+    <%= image_tag "messages-outlined.svg", aria: { hidden: "true" }, size: 36, class: "colorize--black" %>
+    <span class="for-screen-reader">What was sent</span>
+  </legend>
+
+  <% if deliveries.any? %>
+    <menu class="flex flex-column gap-half margin-none unpad">
+      <%= render partial: "users/webhooks/delivery", collection: deliveries, locals: { endpoint: endpoint } %>
+    </menu>
+  <% else %>
+    <p class="margin-none txt-subtle txt-align-center">Nothing has been sent yet.</p>
+  <% end %>
+</fieldset>

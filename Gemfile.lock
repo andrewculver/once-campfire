@@ -5,6 +5,18 @@ GIT
     surfguard (0.3.0)
 
 GIT
+  remote: https://github.com/bullet-train-co/bullet_train-core.git
+  revision: c759db80528016207a30e71d1a0fef20f0f99b0f
+  branch: outgoing-webhooks-hardening
+  glob: bullet_train-outgoing_webhooks/*.gemspec
+  specs:
+    bullet_train-outgoing_webhooks (1.46.0)
+      active_hash (>= 3.3.1, < 5)
+      bullet_train-routes (>= 1.45.1)
+      public_suffix
+      rails (>= 7.0.0)
+
+GIT
   remote: https://github.com/hotwired/turbo-rails.git
   revision: 41afa4b3e4fb2a3f7453f77cc6cb88549a628544
   specs:
@@ -139,6 +151,8 @@ GEM
   specs:
     action_text-trix (2.1.21)
       railties
+    active_hash (4.1.0)
+      activesupport (>= 6.1.0)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.3)
@@ -149,6 +163,8 @@ GEM
     brakeman (8.1.1)
       racc
     builder (3.3.0)
+    bullet_train-routes (1.46.0)
+      rails (>= 7.0.0)
     bundler-audit (0.9.3)
       bundler (>= 1.2.0)
       thor (~> 1.0)
@@ -456,6 +472,7 @@ DEPENDENCIES
   bcrypt
   benchmark
   brakeman
+  bullet_train-outgoing_webhooks!
   bundler-audit
   capybara
   coax (~> 0.2.5)

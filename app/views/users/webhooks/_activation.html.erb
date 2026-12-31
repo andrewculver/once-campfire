@@ -1,0 +1,27 @@
+<div class="pad-block pad-inline-double fill-shade border-radius">
+  <%= form_with url: user_webhook_activation_path(endpoint), method: endpoint.active? ? :delete : :post,
+        data: { controller: "form" }, class: "flex align-center gap center" do %>
+    <div class="flex-item-grow flex align-center gap txt-align-start">
+      <%= image_tag "notification-bell-everything.svg", class: "colorize--black", aria: { hidden: "true" }, size: 18 %>
+      <% if endpoint.active? %>
+        Send to this webhook
+      <% elsif endpoint.deactivation_limit_reached_at? %>
+        Turned off after it kept failing
+      <% else %>
+        Turned off
+      <% end %>
+    </div>
+
+    <label class="switch">
+      <%= tag.input type: "checkbox", class: "switch__input", checked: endpoint.active?, data: { action: "change->form#submit" } %>
+      <span class="switch__btn round"></span>
+      <span class="for-screen-reader">Send to this webhook</span>
+    </label>
+  <% end %>
+</div>
+
+<% if endpoint.marked_for_deactivation? %>
+  <p class="margin-none txt-small txt-negative txt-align-center">
+    Deliveries to this webhook keep failing. It'll be turned off if they don't start working.
+  </p>
+<% end %>

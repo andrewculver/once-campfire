@@ -34,6 +34,10 @@ gem "lexxy", "~> 1.0.4"
 gem "image_processing", ">= 1.2"
 gem "ruby-vips", require: false
 
+# Outgoing webhooks, from the branch of bullet-train-co/bullet_train-core#1549 until it's released
+gem "bullet_train-outgoing_webhooks", github: "bullet-train-co/bullet_train-core", branch: "outgoing-webhooks-hardening",
+  glob: "bullet_train-outgoing_webhooks/*.gemspec"
+
 # Telemetry
 gem "sentry-ruby"
 gem "sentry-rails"

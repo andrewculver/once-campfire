@@ -1,0 +1,58 @@
+<h1 class="for-screen-reader">Webhook Setup</h1>
+
+<div class="flex align-center gap">
+  <%= translation_button(:webhook_name) %>
+  <label class="flex align-center gap flex-item-grow txt-large input input--actor">
+    <%= form.text_field :name, class: "input", autocomplete: "off", placeholder: "Name the webhook", autofocus: true, required: true,
+          data: { "1p-ignore": true } %>
+    <%= image_tag "pencil.svg", aria: { hidden: "true" }, size: 24, class: "colorize--black" %>
+  </label>
+</div>
+
+<div class="flex align-center gap">
+  <%= translation_button(:webhook_url) %>
+  <label class="flex align-center gap flex-item-grow txt-large input input--actor">
+    <%= form.url_field :url, class: "input", placeholder: "Webhook URL", required: true %>
+    <%= image_tag "web.svg", aria: { hidden: "true" }, size: 24, class: "colorize--black" %>
+  </label>
+</div>
+
+<% if endpoint.errors.any? %>
+  <div class="flex flex-column gap-half txt-small txt-align-center" role="alert">
+    <% endpoint.errors.full_messages.each do |message| %>
+      <span class="txt-negative"><%= message %></span>
+    <% end %>
+  </div>
+<% end %>
+
+<fieldset>
+  <legend>
+    <%= image_tag "notification-bell-everything.svg", aria: { hidden: "true" }, size: 36, class: "colorize--black" %>
+    <span class="for-screen-reader">What to send</span>
+  </legend>
+
+  <menu class="flex flex-column gap margin-none unpad">
+    <%= hidden_field_tag "webhook[chosen_event_type_ids][]", "", id: nil %>
+
+    <% endpoint.valid_event_types.each do |event_type| %>
+      <li class="flex align-center gap margin-none">
+        <div class="min-width">
+          <div class="overflow-ellipsis"><strong><%= webhook_event_label(event_type.id) %></strong></div>
+        </div>
+
+        <hr class="separator" aria-hidden="true">
+
+        <label class="switch flex-item-no-shrink">
+          <%= check_box_tag "webhook[chosen_event_type_ids][]", event_type.id, endpoint.listening_for?(event_type.id), class: "switch__input", id: nil %>
+          <span class="switch__btn round"></span>
+          <span class="for-screen-reader">Send <%= webhook_event_label(event_type.id).downcase %></span>
+        </label>
+      </li>
+    <% end %>
+  </menu>
+</fieldset>
+
+<%= tag.button class: "btn btn--reversed center txt-large", type: "submit" do %>
+  <%= image_tag "check.svg", aria: { hidden: "true" }, size: 20 %>
+  <span class="for-screen-reader">Save changes</span>
+<% end %>

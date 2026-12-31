@@ -1,0 +1,67 @@
+<% @page_title = webhook_event_label(@delivery.event.event_type_id) %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_webhook_path(@endpoint) %>
+  </div>
+<% end %>
+
+<section class="panel panel--wide flex flex-column gap">
+  <div class="txt-align-center">
+    <h1 class="margin-none"><%= webhook_event_label(@delivery.event.event_type_id) %></h1>
+    <p class="margin-none txt-subtle overflow-ellipsis"><%= @delivery.endpoint_url %></p>
+    <p class="margin-none txt-small"><%= local_datetime_tag @delivery.created_at, style: :datetime %></p>
+    <div class="flex justify-center margin-block-start-half"><%= webhook_delivery_status_tag(@delivery) %></div>
+  </div>
+
+  <% if @delivery.redeliverable? %>
+    <div class="flex justify-center">
+      <%= button_to user_webhook_delivery_redelivery_path(@endpoint, @delivery), params: { attempt_count: @delivery.attempt_count },
+            class: "btn btn--reversed", aria: { label: "Send it again now" } do %>
+        <%= image_tag "refresh.svg", aria: { hidden: "true" }, size: 20 %>
+        <%= image_tag "web.svg", aria: { hidden: "true" }, size: 20 %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <fieldset class="flex flex-column gap-half" style="max-inline-size: none">
+    <legend>
+      <%= image_tag "refresh.svg", aria: { hidden: "true" }, size: 36, class: "colorize--black" %>
+      <span class="for-screen-reader">Attempts</span>
+    </legend>
+
+    <% if @attempts.any? %>
+      <menu class="flex flex-column gap margin-none unpad">
+        <% @attempts.each do |attempt| %>
+          <li class="flex flex-column gap-half margin-none">
+            <div class="flex align-center gap">
+              <strong class="txt-nowrap"><%= attempt.label_string %></strong>
+              <%= local_datetime_tag attempt.created_at, style: :datetime, class: "txt-small txt-subtle txt-nowrap" %>
+              <hr class="separator" aria-hidden="true">
+              <span class="txt-small txt-nowrap <%= "txt-negative" if attempt.failed? %>"><%= webhook_attempt_result(attempt) %></span>
+            </div>
+
+            <% if attempt.error_message.present? %>
+              <div class="txt-small txt-negative"><%= attempt.error_message %></div>
+            <% end %>
+
+            <% if attempt.response_body.present? %>
+              <pre class="fill-shade border-radius pad margin-none txt-align-start"><%= attempt.response_body %></pre>
+            <% end %>
+          </li>
+        <% end %>
+      </menu>
+    <% else %>
+      <p class="margin-none txt-subtle txt-align-center">Nothing has been sent yet.</p>
+    <% end %>
+  </fieldset>
+
+  <fieldset class="flex flex-column gap-half" style="max-inline-size: none">
+    <legend>
+      <%= image_tag "common-file-text.svg", aria: { hidden: "true" }, size: 36, class: "colorize--black" %>
+      <span class="for-screen-reader">What was sent</span>
+    </legend>
+
+    <pre class="fill-shade border-radius pad margin-none txt-align-start"><%= JSON.pretty_generate(@delivery.event.payload) %></pre>
+  </fieldset>
+</section>

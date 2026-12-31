@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_09_120000) do
+ActiveRecord::Schema[8.2].define(version: 2026_12_31_175838) do
   create_table "accounts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "custom_styles"
@@ -202,6 +202,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_09_120000) do
     t.datetime "email_notified_at"
     t.datetime "digested_at"
     t.datetime "next_digest_at"
+    t.boolean "being_destroyed"
     t.index ["bot_token"], name: "index_users_on_bot_token", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["next_digest_at"], name: "index_users_on_next_digest_at"
@@ -213,6 +214,73 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_09_120000) do
     t.string "url"
     t.integer "user_id", null: false
     t.index ["user_id"], name: "index_webhooks_on_user_id"
+  end
+
+  create_table "webhooks_outgoing_deliveries", force: :cascade do |t|
+    t.integer "endpoint_id"
+    t.integer "event_id"
+    t.text "endpoint_url"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.datetime "delivered_at", precision: nil
+    t.bigint "duplicate_of_id"
+    t.index ["created_at"], name: "index_webhooks_outgoing_deliveries_on_created_at"
+    t.index ["duplicate_of_id"], name: "index_webhooks_outgoing_deliveries_on_duplicate_of_id", where: "duplicate_of_id IS NOT NULL"
+    t.index ["endpoint_id", "event_id"], name: "index_webhooks_outgoing_deliveries_on_endpoint_id_and_event_id"
+    t.index ["endpoint_id", "event_id"], name: "index_webhooks_outgoing_deliveries_unique_endpoint_event", unique: true, where: "duplicate_of_id IS NULL"
+    t.index ["event_id"], name: "index_webhooks_outgoing_deliveries_on_event_id"
+  end
+
+  create_table "webhooks_outgoing_delivery_attempts", force: :cascade do |t|
+    t.integer "delivery_id"
+    t.integer "response_code"
+    t.text "response_body"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.text "response_message"
+    t.text "error_message"
+    t.integer "attempt_number"
+    t.boolean "manual", default: false, null: false
+    t.index ["delivery_id"], name: "index_webhooks_outgoing_delivery_attempts_on_delivery_id"
+  end
+
+  create_table "webhooks_outgoing_endpoints", force: :cascade do |t|
+    t.integer "user_id"
+    t.text "url"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.string "name"
+    t.json "event_type_ids", default: []
+    t.integer "api_version", null: false
+    t.datetime "deactivation_limit_reached_at"
+    t.datetime "deactivated_at"
+    t.integer "consecutive_failed_deliveries", default: 0, null: false
+    t.string "webhook_secret", null: false
+    t.string "webhook_secret_last4", limit: 4
+    t.string "previous_webhook_secret"
+    t.datetime "previous_webhook_secret_expires_at"
+    t.datetime "webhook_secret_rotated_at"
+    t.bigint "webhook_secret_rotated_by_id"
+    t.string "signature_version", default: "v2", null: false
+    t.datetime "signature_upgraded_at"
+    t.bigint "signature_upgraded_by_id"
+    t.index ["user_id", "deactivated_at"], name: "idx_on_user_id_deactivated_at_308b23518f"
+    t.index ["user_id"], name: "index_webhooks_outgoing_endpoints_on_user_id"
+  end
+
+  create_table "webhooks_outgoing_events", force: :cascade do |t|
+    t.integer "subject_id"
+    t.string "subject_type"
+    t.json "data"
+    t.datetime "created_at", precision: nil, null: false
+    t.datetime "updated_at", precision: nil, null: false
+    t.integer "user_id"
+    t.string "uuid"
+    t.json "payload"
+    t.string "event_type_id"
+    t.integer "api_version", null: false
+    t.index ["created_at"], name: "index_webhooks_outgoing_events_on_created_at"
+    t.index ["user_id"], name: "index_webhooks_outgoing_events_on_user_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -230,6 +298,8 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_09_120000) do
   add_foreign_key "searches", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "webhooks", "users"
+  add_foreign_key "webhooks_outgoing_endpoints", "users"
+  add_foreign_key "webhooks_outgoing_events", "users"
 
   # Virtual tables defined in this database.
   # Note that virtual tables may not work with other database engines. Be careful if changing database.

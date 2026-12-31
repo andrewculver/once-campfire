@@ -66,6 +66,17 @@ Rails.application.routes.draw do
             resources :test_notifications, only: :create
           end
         end
+
+        resources :webhooks do
+          scope module: "webhooks" do
+            resource :secret, only: :update
+            resource :previous_secret, only: :destroy
+            resource :activation, only: %i[ create destroy ]
+            resources :deliveries, only: :show do
+              resource :redelivery, only: :create
+            end
+          end
+        end
       end
     end
   end
