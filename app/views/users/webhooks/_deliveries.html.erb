@@ -11,4 +11,13 @@
   <% else %>
     <p class="margin-none txt-subtle txt-align-center">Nothing has been sent yet.</p>
   <% end %>
+
+  <% if endpoint.active? %>
+    <div class="flex align-center justify-center gap margin-block-start-half txt-small">
+      <%= button_to "Send a ping", user_webhook_ping_path(endpoint), class: "btn" %>
+      <% if deliveries.any? %>
+        <%= link_to "Send again…", new_user_webhook_replay_path(endpoint), class: "btn", aria: { label: "Send again what was sent between two times" } %>
+      <% end %>
+    </div>
+  <% end %>
 </fieldset>

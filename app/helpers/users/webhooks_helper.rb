@@ -4,7 +4,8 @@ module Users::WebhooksHelper
     "message.updated" => "Edited messages",
     "message.deleted" => "Deleted messages",
     "boost.created" => "New boosts",
-    "boost.deleted" => "Removed boosts"
+    "boost.deleted" => "Removed boosts",
+    "ping" => "Ping"
   }
 
   def webhook_event_label(event_type_id)

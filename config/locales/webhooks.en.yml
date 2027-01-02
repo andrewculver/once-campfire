@@ -1,5 +1,19 @@
 # What people read about their webhooks, in place of the wording of the gem that delivers them.
 en:
+  activemodel:
+    attributes:
+      webhooks/outgoing/redelivery_range:
+        from: From
+        to: Until
+    errors:
+      models:
+        webhooks/outgoing/redelivery_range:
+          after_start: has to be later than From
+          attributes:
+            from:
+              blank: is missing
+            to:
+              blank: is missing
   activerecord:
     errors:
       models:

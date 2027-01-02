@@ -2,7 +2,6 @@ class Users::Webhooks::RedeliveriesController < ApplicationController
   include WebhookScoped
 
   REFUSALS = {
-    delivered: "It's been delivered already.",
     endpoint_deactivated: "Turn the webhook on to send it again.",
     in_progress: "It's being sent right now.",
     changed: "It's been tried again since this page loaded."

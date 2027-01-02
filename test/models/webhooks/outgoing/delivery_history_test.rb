@@ -20,7 +20,7 @@ class Webhooks::Outgoing::DeliveryHistoryTest < ActiveSupport::TestCase
       assert_empty Webhooks::Outgoing::DeliveryAttempt.where(delivery_id: delivered.id)
 
       assert Webhooks::Outgoing::Delivery.exists?(failed.id)
-      assert_equal 7, failed.delivery_attempts.count
+      assert_equal 10, failed.delivery_attempts.count
     end
 
     travel_to 31.days.from_now do

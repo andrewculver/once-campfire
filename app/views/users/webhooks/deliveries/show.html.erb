@@ -17,7 +17,8 @@
   <% if @delivery.redeliverable? %>
     <div class="flex justify-center">
       <%= button_to user_webhook_delivery_redelivery_path(@endpoint, @delivery), params: { attempt_count: @delivery.attempt_count },
-            class: "btn btn--reversed", aria: { label: "Send it again now" } do %>
+            class: "btn btn--reversed", aria: { label: "Send it again now" },
+            data: { turbo_confirm: ("It's been delivered already. Are you sure you want to send it again? It may be handled twice." if @delivery.delivered?) } do %>
         <%= image_tag "refresh.svg", aria: { hidden: "true" }, size: 20 %>
         <%= image_tag "web.svg", aria: { hidden: "true" }, size: 20 %>
       <% end %>

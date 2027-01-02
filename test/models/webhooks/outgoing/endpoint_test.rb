@@ -98,6 +98,87 @@ class Webhooks::Outgoing::EndpointTest < ActiveSupport::TestCase
     end
   end
 
+  test "a delivery is signed as Standard Webhooks are, too" do
+    stub_webhook_receiver
+    endpoint = create_webhook_endpoint(:david)
+
+    perform_enqueued_webhook_jobs do
+      rooms(:watercooler).messages.create!(creator: users(:jason), body: "Hello")
+    end
+
+    assert_requested(:post, WEBHOOK_TEST_URL) do |request|
+      id, timestamp, signature = request.headers.values_at("Webhook-Id", "Webhook-Timestamp", "Webhook-Signature")
+      key = Base64.decode64(endpoint.webhook_secret) # As its libraries read a secret
+
+      assert_equal webhook_events_for(:david).sole.uuid, id
+      assert_in_delta Time.current.to_i, timestamp.to_i, 5
+      assert_equal "v1,#{Base64.strict_encode64(OpenSSL::HMAC.digest("SHA256", key, "#{id}.#{timestamp}.#{request.body}"))}", signature
+    end
+  end
+
+  test "while the secret before this one still signs, both sign" do
+    stub_webhook_receiver
+    endpoint = create_webhook_endpoint(:david)
+    endpoint.rotate_webhook_secret!(rotated_by: users(:david))
+
+    perform_enqueued_webhook_jobs do
+      rooms(:watercooler).messages.create!(creator: users(:jason), body: "Hello")
+    end
+
+    assert_requested(:post, WEBHOOK_TEST_URL) do |request|
+      assert_equal 2, request.headers["Webhook-Signature"].split(" ").size
+      assert_equal 2, request.headers["X-Webhook-Campfire-Signature"].split(",").size
+    end
+  end
+
+  test "a new endpoint is pinged, whatever it listens for, and nobody else's is" do
+    stub_webhook_receiver
+    create_webhook_endpoint(:jason)
+
+    endpoint = perform_enqueued_webhook_jobs do
+      create_webhook_endpoint(:david, ping: true, event_type_ids: [ "boost.created" ])
+    end
+
+    assert_requested :post, WEBHOOK_TEST_URL, times: 1
+    assert_equal [ "ping" ], endpoint.events.map(&:event_type_id)
+    assert_equal({ "event_id" => endpoint.events.sole.uuid, "event_type" => "ping", "subject_id" => endpoint.id,
+      "subject_type" => "Webhooks::Outgoing::Endpoint", "data" => {} }, endpoint.events.sole.payload)
+    assert endpoint.deliveries.sole.delivered?
+    assert_empty webhook_events_for(:jason)
+  end
+
+  test "an endpoint is pinged again when it's changed or turned back on, and not when it's turned off" do
+    stub_webhook_receiver
+    endpoint = create_webhook_endpoint(:david)
+
+    assert_difference -> { endpoint.events.count }, +1 do
+      endpoint.update!(name: "Renamed")
+    end
+
+    assert_no_difference -> { endpoint.events.count } do
+      endpoint.deactivate!
+    end
+
+    assert_difference -> { endpoint.events.count }, +1 do
+      endpoint.reactivate!
+    end
+  end
+
+  test "a receiver can ask for longer before it's tried again" do
+    stub_webhook_receiver status: 503, headers: { "Retry-After" => "3600" }
+    endpoint = create_webhook_endpoint(:david)
+
+    perform_enqueued_jobs only: Webhooks::Outgoing::GenerateJob do
+      rooms(:watercooler).messages.create!(creator: users(:jason), body: "Hello")
+    end
+
+    freeze_time do
+      perform_enqueued_jobs only: Webhooks::Outgoing::DeliveryJob
+
+      assert_enqueued_with job: Webhooks::Outgoing::DeliveryJob, args: [ endpoint.deliveries.sole ], queue: "webhooks", at: 1.hour.from_now
+    end
+  end
+
   test "a delivery that fails is tried again later, on the webhooks queue" do
     stub_webhook_receiver status: 500
     endpoint = create_webhook_endpoint(:david)
@@ -112,7 +193,7 @@ class Webhooks::Outgoing::EndpointTest < ActiveSupport::TestCase
       delivery = endpoint.deliveries.sole
       assert_equal [ 500 ], delivery.delivery_attempts.pluck(:response_code)
       assert_not delivery.delivered?
-      assert_enqueued_with job: Webhooks::Outgoing::DeliveryJob, args: [ delivery ], queue: "webhooks", at: 15.seconds.from_now
+      assert_enqueued_with job: Webhooks::Outgoing::DeliveryJob, args: [ delivery ], queue: "webhooks", at: 5.seconds.from_now
     end
   end
 

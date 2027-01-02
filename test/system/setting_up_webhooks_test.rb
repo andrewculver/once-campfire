@@ -20,6 +20,7 @@ class SettingUpWebhooksTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Notifier"
     assert_text "New messages, Deleted messages, and New boosts"
     assert_text "Copy the secret now."
+    assert_selector "menu li", text: "Ping"
 
     endpoint = users(:jz).webhooks_outgoing_endpoints.sole
     assert_equal endpoint.webhook_secret, find("input[aria-label='Signing secret'][readonly]").value
@@ -76,6 +77,36 @@ class SettingUpWebhooksTest < ApplicationSystemTestCase
 
     assert_no_text "The secret before this one also signs until"
     assert_nil endpoint.reload.previous_webhook_secret
+  end
+
+  test "pinging a webhook" do
+    endpoint = create_webhook_endpoint(:jz)
+    visit user_webhook_url(endpoint)
+    assert_text "Nothing has been sent yet."
+
+    click_on "Send a ping"
+
+    assert_selector "menu li", text: "Ping"
+    assert_equal [ "ping" ], endpoint.events.map(&:event_type_id)
+  end
+
+  test "sending again what was sent between two times" do
+    endpoint = create_webhook_endpoint(:jz)
+    endpoint.ping
+    visit user_webhook_url(endpoint)
+
+    click_on "Send again…"
+    fill_in "From", with: 2.days.ago
+    fill_in "Until", with: 1.day.ago
+    find("label.switch", text: "Send what was delivered, too").click
+
+    assert_enqueued_with job: Webhooks::Outgoing::BulkRedeliveryJob, args: ->(args) { args.first == endpoint && args.last[:include_delivered] } do
+      accept_confirm do
+        find("button[aria-label='Send them again']").click
+      end
+
+      assert_selector "h1", text: "Notifier"
+    end
   end
 
   test "renaming and deleting a webhook" do

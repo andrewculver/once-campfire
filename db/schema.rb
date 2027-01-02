@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.2].define(version: 2026_12_31_175838) do
+ActiveRecord::Schema[8.2].define(version: 2027_01_02_015081) do
   create_table "accounts", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.text "custom_styles"
@@ -224,6 +224,7 @@ ActiveRecord::Schema[8.2].define(version: 2026_12_31_175838) do
     t.datetime "updated_at", precision: nil, null: false
     t.datetime "delivered_at", precision: nil
     t.bigint "duplicate_of_id"
+    t.datetime "retry_schedule_ends_at"
     t.index ["created_at"], name: "index_webhooks_outgoing_deliveries_on_created_at"
     t.index ["duplicate_of_id"], name: "index_webhooks_outgoing_deliveries_on_duplicate_of_id", where: "duplicate_of_id IS NOT NULL"
     t.index ["endpoint_id", "event_id"], name: "index_webhooks_outgoing_deliveries_on_endpoint_id_and_event_id"

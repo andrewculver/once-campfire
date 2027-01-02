@@ -7,11 +7,6 @@ class Webhooks::Outgoing::Endpoint < ApplicationRecord
 
   scope :ordered, -> { order("LOWER(name)") }
 
-  # The gem asks this of PostgreSQL. An endpoint that lists no event types gets them all.
-  def self.listening_for_event_type_id(event_type_id)
-    where("#{quoted_table_name}.event_type_ids = '[]' or exists (select 1 from json_each(#{quoted_table_name}.event_type_ids) where value = ?)", event_type_id)
-  end
-
   def listening_for_all_event_types?
     event_type_ids.blank?
   end

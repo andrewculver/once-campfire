@@ -72,6 +72,8 @@ Rails.application.routes.draw do
             resource :secret, only: :update
             resource :previous_secret, only: :destroy
             resource :activation, only: %i[ create destroy ]
+            resource :ping, only: :create
+            resource :replay, only: %i[ new create ]
             resources :deliveries, only: :show do
               resource :redelivery, only: :create
             end

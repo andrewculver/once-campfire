@@ -47,8 +47,23 @@ class Users::WebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_select "meta[name=turbo-cache-control]", count: 0
   end
 
+  test "create pings the new webhook" do
+    stub_webhook_receiver
+
+    perform_enqueued_webhook_jobs do
+      post user_webhooks_url, params: { webhook: { name: "Notifier", url: WEBHOOK_TEST_URL, chosen_event_type_ids: [ "", "boost.created" ] } }
+    end
+
+    endpoint = users(:kevin).webhooks_outgoing_endpoints.last
+    assert endpoint.deliveries.sole.delivered?
+    assert_requested :post, WEBHOOK_TEST_URL, body: hash_including("event_type" => "ping", "data" => {}), times: 1
+
+    follow_redirect!
+    assert_select "a[href=?]", user_webhook_delivery_path(endpoint, endpoint.deliveries.sole), text: /Ping/
+  end
+
   test "create with every kind of event on listens for everything, the kinds added later too" do
-    post user_webhooks_url, params: { webhook: { name: "Notifier", url: WEBHOOK_TEST_URL, chosen_event_type_ids: [ "" ] + Webhooks::Outgoing::EventType.all.map(&:id) } }
+    post user_webhooks_url, params: { webhook: { name: "Notifier", url: WEBHOOK_TEST_URL, chosen_event_type_ids: [ "" ] + WEBHOOK_EVENT_TYPE_IDS } }
 
     assert users(:kevin).webhooks_outgoing_endpoints.last.listening_for_all_event_types?
   end
