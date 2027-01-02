@@ -1,0 +1,36 @@
+# What people read about their webhooks, in place of the wording of the gem that delivers them.
+en:
+  activemodel:
+    attributes:
+      webhooks/outgoing/redelivery_range:
+        from: From
+        to: Until
+    errors:
+      models:
+        webhooks/outgoing/redelivery_range:
+          after_start: has to be later than From
+          attributes:
+            from:
+              blank: is missing
+            to:
+              blank: is missing
+  activerecord:
+    errors:
+      models:
+        webhooks/outgoing/endpoint:
+          no_event_type_chosen: Choose at least one kind of event
+          attributes:
+            name:
+              blank: is missing
+            url:
+              blank: is missing
+              invalid_uri: isn't a web address
+              not_allowed_uri: has to be an https address on the public internet
+              unresolvable_uri: couldn't be found
+  webhooks:
+    outgoing:
+      endpoint_mailer:
+        deactivation_limit_reached:
+          subject: "Deliveries to your webhook %{endpoint_name} keep failing"
+        deactivated:
+          subject: "Your webhook %{endpoint_name} has been turned off"

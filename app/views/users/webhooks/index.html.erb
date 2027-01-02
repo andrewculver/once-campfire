@@ -1,0 +1,30 @@
+<% @page_title = "Webhooks" %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_profile_path %>
+  </div>
+<% end %>
+
+<section class="panel panel--wide txt-align-center flex flex-column position-relative" style="view-transition-name: webhooks">
+  <div class="flex align-center gap">
+    <div class="panel__button">
+      <%= translation_button(:webhooks) %>
+    </div>
+    <div class="pad-inline-double center">
+      <h1 class="margin-none">Webhooks</h1>
+      <p class="margin-none-block-start">With webhooks, Campfire tells other sites and services what happens in your rooms.</p>
+
+      <%= link_to new_user_webhook_path, class: "btn btn--reversed txt-large", aria: { label: "Add a webhook" } do %>
+        <%= image_tag "web.svg", aria: { hidden: "true" }, size: 20 %>
+        <%= image_tag "add.svg", aria: { hidden: "true" }, size: 20 %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="pad-inline pad-block-start">
+    <menu class="flex flex-column gap margin-none pad">
+      <%= render partial: "users/webhooks/endpoint", collection: @endpoints %>
+    </menu>
+  </div>
+</section>

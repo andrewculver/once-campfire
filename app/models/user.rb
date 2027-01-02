@@ -1,5 +1,6 @@
 class User < ApplicationRecord
   include Avatar, Bannable, Bot, EmailNotifiable, EmailVerification, Mentionable, Role, Transferable
+  include Webhooks::Outgoing::OwnerSupport # The gem's side of a user's webhook endpoints and the events sent to them
 
   has_many :memberships, dependent: :delete_all
   has_many :rooms, through: :memberships

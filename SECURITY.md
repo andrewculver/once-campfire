@@ -20,3 +20,7 @@ including internal ones, because operators legitimately wire bots to their own s
 Link unfurling is different because any member can trigger it by pasting a URL, so it
 validates destinations through `RestrictedHTTP::PrivateNetworkGuard`. The difference is who
 picks the destination.
+
+The webhooks people add for themselves are on the member's side of that line. Anyone can add
+one, so its address has to be public and on https, which is checked when it's saved and again
+before every delivery, and it only gets what happens in rooms its owner is in.

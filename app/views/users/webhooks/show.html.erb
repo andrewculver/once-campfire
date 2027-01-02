@@ -1,0 +1,32 @@
+<% @page_title = @endpoint.name %>
+
+<% if @secret_revealed %>
+  <% content_for :head do %>
+    <meta name="turbo-cache-control" content="no-cache">
+  <% end %>
+<% end %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_webhooks_path %>
+  </div>
+
+  <div class="flex-item-justify-end">
+    <%= link_to edit_user_webhook_path(@endpoint), class: "btn" do %>
+      <%= image_tag "pencil.svg", aria: { hidden: "true" }, size: 20 %>
+      <span class="for-screen-reader">Edit <%= @endpoint.name %></span>
+    <% end %>
+  </div>
+<% end %>
+
+<section class="panel panel--wide flex flex-column gap" style="view-transition-name: webhook-<%= @endpoint.id %>">
+  <div class="txt-align-center">
+    <h1 class="margin-none overflow-ellipsis"><%= @endpoint.name %></h1>
+    <p class="margin-none txt-subtle overflow-ellipsis"><%= @endpoint.url %></p>
+    <p class="margin-none txt-small"><%= webhook_events_summary(@endpoint) %></p>
+  </div>
+
+  <%= render "users/webhooks/activation", endpoint: @endpoint %>
+  <%= render "users/webhooks/secret", endpoint: @endpoint, revealed: @secret_revealed %>
+  <%= render "users/webhooks/deliveries", endpoint: @endpoint, deliveries: @deliveries %>
+</section>

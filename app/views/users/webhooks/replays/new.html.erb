@@ -1,0 +1,62 @@
+<% @page_title = "Send again" %>
+
+<% content_for :nav do %>
+  <div class="flex-item-justify-start">
+    <%= link_back_to user_webhook_path(@endpoint) %>
+  </div>
+<% end %>
+
+<section class="panel flex flex-column gap">
+  <div class="txt-align-center">
+    <h1 class="margin-none">Send again</h1>
+    <p class="margin-none txt-subtle">What was sent to <strong><%= @endpoint.name %></strong> between two times is sent to it again.</p>
+  </div>
+
+  <%= form_with model: @range, scope: :replay, url: user_webhook_replay_path(@endpoint), class: "flex flex-column gap",
+        data: { turbo_confirm: "Are you sure you want to send these again?" } do |form| %>
+    <label class="flex flex-column gap full-width" style="--row-gap: 0.5em">
+      <strong>From</strong>
+      <span class="flex align-center gap input input--actor">
+        <%= form.datetime_local_field :from, class: "input", required: true, autofocus: true %>
+      </span>
+    </label>
+
+    <label class="flex flex-column gap full-width" style="--row-gap: 0.5em">
+      <strong>Until</strong>
+      <span class="flex align-center gap input input--actor">
+        <%= form.datetime_local_field :to, class: "input", required: true %>
+      </span>
+    </label>
+
+    <p class="margin-none txt-small txt-subtle txt-align-center">These are times in <%= @time_zone.name.tr("_", " ") %>.</p>
+
+    <% if @range.errors.any? %>
+      <div class="flex flex-column gap-half txt-small txt-align-center" role="alert">
+        <% @range.errors.full_messages.each do |message| %>
+          <span class="txt-negative"><%= message %></span>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex align-center gap">
+      <div class="min-width">
+        <div class="overflow-ellipsis"><strong>What was delivered, too</strong></div>
+      </div>
+
+      <hr class="separator" aria-hidden="true">
+
+      <label class="switch flex-item-no-shrink">
+        <%= form.check_box :include_delivered, { class: "switch__input", id: nil, include_hidden: false }, "1" %>
+        <span class="switch__btn round"></span>
+        <span class="for-screen-reader">Send what was delivered, too</span>
+      </label>
+    </div>
+
+    <div class="flex justify-center">
+      <%= tag.button class: "btn btn--reversed", type: "submit", aria: { label: "Send them again" } do %>
+        <%= image_tag "refresh.svg", aria: { hidden: "true" }, size: 20 %>
+        <%= image_tag "web.svg", aria: { hidden: "true" }, size: 20 %>
+      <% end %>
+    </div>
+  <% end %>
+</section>

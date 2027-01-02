@@ -1,0 +1,6 @@
+<p class="mail-text">Your webhook <strong><%= @endpoint.name %></strong> has been turned off, because deliveries to <%= @endpoint.url %> kept failing.</p>
+<p class="mail-text">Nothing more will be sent to it. Once it's fixed, you can turn it back on.</p>
+
+<%= render "mailers/button", label: "Open the webhook", url: @endpoint_url %>
+
+<p class="mail-fine-print">The webhook's page shows each delivery, and what came back.</p>

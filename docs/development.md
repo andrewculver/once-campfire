@@ -45,6 +45,10 @@ You can generate a fresh pair (along with a secret key base, which you can ignor
 script/admin/generate-secrets
 ```
 
+### Webhooks
+
+In development a [webhook](webhooks.md) can go to a server on your own machine, such as `http://localhost:4567/`, which production refuses.
+
 ### Running tests
 
 Run the unit tests with:

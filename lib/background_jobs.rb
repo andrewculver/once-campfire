@@ -3,6 +3,7 @@
 # go away without stopping it, the process stops on its own.
 class BackgroundJobs
   POLL_INTERVAL = 0.1
+  SIDE_QUEUES = %w[ transcoding webhooks ]
 
   def initialize(concurrency:)
     @concurrency = concurrency
@@ -37,28 +38,29 @@ class BackgroundJobs
     end
 
     # One process for every queue: a pool's master would only add another. Videos are transcoded on a thread of its own,
-    # which mostly waits for ffmpeg, so that a long one doesn't hold up the other jobs. Should either stop, on an error
-    # too, so does the other, once it's done with the job in hand.
+    # which mostly waits for ffmpeg, and webhooks are delivered on another, which mostly waits for the servers they go
+    # to, so that a long one doesn't hold up the other jobs. Should any of them stop, on an error too, so do the
+    # others, once they're done with the job in hand.
     def run_worker
       after_fork
 
       worker = Resque::Worker.new("default")
       worker.graceful_term = true
-      transcoding = Thread.new { transcode_videos_until_shutdown_of(worker) }
+      side_queues = SIDE_QUEUES.map { |queue| Thread.new { work_queue_until_shutdown_of(worker, queue) } }
 
       begin
         worker.work POLL_INTERVAL
       ensure
         worker.shutdown
-        transcoding.join
+        side_queues.each(&:join)
       end
     end
 
-    def transcode_videos_until_shutdown_of(worker)
-      videos = Resque::Worker.new("transcoding")
+    def work_queue_until_shutdown_of(worker, queue)
+      side_worker = Resque::Worker.new(queue)
 
       until worker.shutdown?
-        videos.work_one_job || sleep(POLL_INTERVAL)
+        side_worker.work_one_job || sleep(POLL_INTERVAL)
       end
     ensure
       worker.shutdown

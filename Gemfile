@@ -34,6 +34,9 @@ gem "lexxy", "~> 1.0.4"
 gem "image_processing", ">= 1.2"
 gem "ruby-vips", require: false
 
+# Outgoing webhooks
+gem "bullet_train-outgoing_webhooks", "~> 1.47", ">= 1.47.1"
+
 # Telemetry
 gem "sentry-ruby"
 gem "sentry-rails"

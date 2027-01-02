@@ -1,0 +1,23 @@
+<fieldset class="flex flex-column gap-half" style="max-inline-size: none">
+  <legend>
+    <%= image_tag "messages-outlined.svg", aria: { hidden: "true" }, size: 36, class: "colorize--black" %>
+    <span class="for-screen-reader">What was sent</span>
+  </legend>
+
+  <% if deliveries.any? %>
+    <menu class="flex flex-column gap-half margin-none unpad">
+      <%= render partial: "users/webhooks/delivery", collection: deliveries, locals: { endpoint: endpoint } %>
+    </menu>
+  <% else %>
+    <p class="margin-none txt-subtle txt-align-center">Nothing has been sent yet.</p>
+  <% end %>
+
+  <% if endpoint.active? %>
+    <div class="flex align-center justify-center gap margin-block-start-half txt-small">
+      <%= button_to "Send a ping", user_webhook_ping_path(endpoint), class: "btn" %>
+      <% if deliveries.any? %>
+        <%= link_to "Send again…", new_user_webhook_replay_path(endpoint), class: "btn", aria: { label: "Send again what was sent between two times" } %>
+      <% end %>
+    </div>
+  <% end %>
+</fieldset>

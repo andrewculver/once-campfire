@@ -139,6 +139,8 @@ GEM
   specs:
     action_text-trix (2.1.21)
       railties
+    active_hash (4.1.0)
+      activesupport (>= 6.1.0)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     ast (2.4.3)
@@ -149,6 +151,13 @@ GEM
     brakeman (8.1.1)
       racc
     builder (3.3.0)
+    bullet_train-outgoing_webhooks (1.47.1)
+      active_hash (>= 3.3.1, < 5)
+      bullet_train-routes (>= 1.45.1)
+      public_suffix
+      rails (>= 7.0.0)
+    bullet_train-routes (1.47.1)
+      rails (>= 7.0.0)
     bundler-audit (0.9.3)
       bundler (>= 1.2.0)
       thor (~> 1.0)
@@ -456,6 +465,7 @@ DEPENDENCIES
   bcrypt
   benchmark
   brakeman
+  bullet_train-outgoing_webhooks (~> 1.47, >= 1.47.1)
   bundler-audit
   capybara
   coax (~> 0.2.5)
